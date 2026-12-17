@@ -46,6 +46,9 @@ fi
 # shellcheck source=../../../../utils/lib_suspend.sh
 # shellcheck disable=SC1091
 . "$TOOLS/lib_suspend.sh"
+# shellcheck source=../../../../utils/lib_lpm_snapshot.sh
+# shellcheck disable=SC1091
+. "$TOOLS/lib_lpm_snapshot.sh"
 
 TESTNAME="Pre_Suspend_Check"
 RES_FILE="./$TESTNAME.res"
@@ -93,6 +96,7 @@ usage() {
         "                        keep logind from handling the power key for SECONDS (0: off)" \
         "  -h, --help" \
         "CLI options override environment variables; an empty value counts as not given."
+    lpm_snapshot_usage
 }
 
 # Argument errors are collected rather than fatal, so that the result can
@@ -116,6 +120,10 @@ while [ "$#" -gt 0 ]; do
             esac
         fi
         shift 2
+        ;;
+    --lpm-dir | --no-lpm-stats)
+        lpm_snapshot_parse_opt "$1" "${2:-}" "$#" || { arg_error="${arg_error:-$LPM_OPT_ERROR}"; break; }
+        shift "$LPM_OPT_SHIFT"
         ;;
     -h | --help)
         usage
@@ -142,6 +150,7 @@ case "$SLEEP_MODE" in
 esac
 
 [ -n "$STATE_FILE" ] || arg_error="${arg_error:-the state file path is empty}"
+lpm_err="$(lpm_snapshot_validate)" || arg_error="${arg_error:-$lpm_err}"
 
 if [ -n "$INHIBIT_POWER_KEY" ]; then
     inhibit_seconds="$(suspend_uint "$INHIBIT_POWER_KEY")" ||
@@ -258,6 +267,9 @@ else
 fi
 
 uptime_seconds="$(awk '{printf "%d", $1}' /proc/uptime)"
+
+# Low-power-mode debug snapshot (diagnostic only, never affects the result)
+lpm_snapshot_capture_before
 
 # ---------------------------------------------------------------------------
 # Keep the wake-up button press from powering the machine off
