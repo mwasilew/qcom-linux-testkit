@@ -53,6 +53,9 @@ fi
 # shellcheck source=../../../../utils/lib_suspend.sh
 # shellcheck disable=SC1091
 . "$TOOLS/lib_suspend.sh"
+# shellcheck source=../../../../utils/lib_lpm_snapshot.sh
+# shellcheck disable=SC1091
+. "$TOOLS/lib_lpm_snapshot.sh"
 
 TESTNAME="Resume_Check"
 RES_FILE="./$TESTNAME.res"
@@ -108,6 +111,7 @@ usage() {
         "  --suspend-mode MODE   suspend-to-RAM variant (default|s2idle|shallow|deep), appended to the result name" \
         "  -h, --help" \
         "CLI options override environment variables; an empty value counts as not given."
+    lpm_snapshot_usage
 }
 
 # Argument errors are collected rather than fatal, so that the result can
@@ -132,6 +136,10 @@ while [ "$#" -gt 0 ]; do
             esac
         fi
         shift 2
+        ;;
+    --lpm-dir | --no-lpm-stats)
+        lpm_snapshot_parse_opt "$1" "${2:-}" "$#" || { arg_error="${arg_error:-$LPM_OPT_ERROR}"; break; }
+        shift "$LPM_OPT_SHIFT"
         ;;
     -h | --help)
         usage
@@ -159,6 +167,7 @@ cli_fail="$(suspend_uint "$BASELINE_FAIL")" ||
 suspend_regex_is_valid "$ERROR_PATTERN" ||
     arg_error="${arg_error:-invalid error pattern: $ERROR_PATTERN}"
 [ -n "$STATE_FILE" ] || arg_error="${arg_error:-the state file path is empty}"
+lpm_err="$(lpm_snapshot_validate)" || arg_error="${arg_error:-$lpm_err}"
 
 if [ -n "$arg_error" ]; then
     usage
@@ -439,6 +448,9 @@ elif [ "$entry_mode" = "$SUSPEND_MODE" ]; then
 else
     test_result_record "FAIL" "suspend-mode-used: expected $SUSPEND_MODE, got $entry_mode (from suspend entry)"
 fi
+
+# Low-power-mode debug snapshot (diagnostic only, never affects the result)
+lpm_snapshot_capture_and_diff_after
 
 # ---------------------------------------------------------------------------
 # Verdict

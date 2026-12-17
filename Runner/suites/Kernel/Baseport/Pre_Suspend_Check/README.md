@@ -46,6 +46,28 @@ Resume_Check scan only the records logged after this test, and tell when
 the ring buffer has dropped some of them; it is empty when the kernel log
 has no timestamps.
 
+## Low-power-mode debug snapshot
+
+Diagnostic only, never affects the result. A best-effort copy of the
+debug/sysfs nodes below is saved to `$LPM_DIR` (default
+`/tmp/pre-suspend-lpm`) and `lpm-stats-before/`, for Resume_Check to diff
+against; see [Resume_Check](../Resume_Check/README.md). A missing node
+(most need `CONFIG_DEBUG_FS`) is only a warning. `--no-lpm-stats` (or
+`LPM_STATS=0`) skips it.
+
+| File | Source |
+|---|---|
+| `suspend_stats.log` | `/sys/kernel/debug/suspend_stats` |
+| `qcom_stats.log` | `/sys/kernel/debug/qcom_stats`, or `qcom_sleep_stats` on older kernels |
+| `clk_summary.log` | `/sys/kernel/debug/clk/clk_summary` |
+| `regulator_summary.log` | `/sys/kernel/debug/regulator/regulator_summary` |
+| `icc_summary.log` | `/sys/kernel/debug/interconnect/interconnect_summary` |
+| `pm_genpd_summary.log` | `/sys/kernel/debug/pm_genpd/pm_genpd_summary` |
+| `wakeup_sources.log` | `/sys/kernel/debug/wakeup_sources` |
+| `wake_lock.log` | `/sys/power/wake_lock` |
+| `rpmh_master_stats.log` | `/sys/power/rpmh_stats/master_stats` |
+| `interrupts.log` | `/proc/interrupts` |
+
 ## Waking with the power button
 
 A job that wakes the board with a power button press hits a second
@@ -86,6 +108,9 @@ The same values can be passed through the `STATE_FILE`, `SLEEP_MODE`,
 options take precedence. An empty option value counts as not given, so the
 environment variable or the default applies. An empty or zero
 `INHIBIT_POWER_KEY` takes no lock.
+
+`--lpm-dir PATH` / `--no-lpm-stats` (or `LPM_DIR` / `LPM_STATS`) configure
+the low-power-mode debug snapshot described above.
 
 ## Example LAVA job
 

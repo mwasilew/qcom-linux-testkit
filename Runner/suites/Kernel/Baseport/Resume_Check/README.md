@@ -63,6 +63,16 @@ written to `Resume_Check.res`:
   available to confirm the resume, or a `SUSPEND_MODE` other than `default`
   was requested and the kernel log does not show the cycle ran in it
 
+## Low-power-mode debug snapshot
+
+Diagnostic only, never affects the result above. The same
+[nodes](../Pre_Suspend_Check/README.md#low-power-mode-debug-snapshot) are
+captured again into `lpm-stats-after/` and diffed against the `$LPM_DIR`
+baseline into `lpm-stats-diff/*.diff`; changed nodes are logged in full,
+unchanged ones as `NAME (unchanged)`. Without a baseline (e.g.
+Pre_Suspend_Check was not run) only the capture runs. `--no-lpm-stats` (or
+`LPM_STATS=0`) skips both.
+
 With `--suspend-mode MODE` the result is named `Resume_Check_MODE` instead,
 e.g. `Resume_Check_deep`, so that the result shows which mode the cycle
 used. Only the `PM: suspend entry (<mode>)` record of the cycle proves the
@@ -83,6 +93,9 @@ The same values can be passed through the `STATE_FILE`, `BASELINE_SUCCESS`,
 `BASELINE_FAIL`, `ERROR_PATTERN` and `SUSPEND_MODE` environment variables;
 command line options take precedence. An empty option value counts as not
 given, so the environment variable or the default applies.
+
+`--lpm-dir PATH` / `--no-lpm-stats` (or `LPM_DIR` / `LPM_STATS`) configure
+the low-power-mode debug snapshot described above.
 
 ## Example LAVA job
 
